@@ -319,7 +319,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/80 backdrop-blur-md border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-2xs">
                   <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>November Special: 40% OFF with code {PROMO_COUPON_CODE}</span>
+                  <span>40% OFF with code {PROMO_COUPON_CODE}</span>
                 </div>
               </div>
 

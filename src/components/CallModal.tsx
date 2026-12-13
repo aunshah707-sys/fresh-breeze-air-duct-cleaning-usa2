@@ -195,7 +195,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                         40% OFF
                       </span>
                       <span className="font-bold break-words">
-                        Special Offer: {appliedPromo} Applied!
+                        {appliedPromo} Applied!
                       </span>
                     </div>
                     {onClearPromo && (

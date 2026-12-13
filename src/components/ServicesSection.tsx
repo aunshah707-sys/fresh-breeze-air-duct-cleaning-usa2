@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Calendar, Wind } from 'lucide-react';
+import { ArrowRight, Wind } from 'lucide-react';
 import { SERVICES_DATA } from './ServiceDetailModal';
 import airDuctVentImg from '../assets/images/service_card_air_duct_1794168553947.jpg';
 import dryerVentImg from '../assets/images/service_card_dryer_1794168554771.jpg';
@@ -117,7 +117,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           })}
         </div>
 
-        {/* NOVEMBER SPECIAL PROMOTIONAL GLASS CARD (Matching approved reference image) */}
+        {/* PROMOTIONAL GLASS CARD (Matching approved reference image) */}
         <div className="relative bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl rounded-3xl sm:rounded-[2.5rem] border border-white/90 dark:border-white/10 shadow-[0_20px_45px_rgba(2,132,199,0.12),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)] p-4 sm:p-8 lg:p-10 overflow-hidden">
           {/* Subtle leaves decoration in the background */}
           <div className="absolute -top-6 -left-6 w-24 sm:w-36 h-24 sm:h-36 opacity-35 dark:opacity-10 pointer-events-none">
@@ -149,12 +149,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
             {/* Right Column: Offer Details & Huge Price Callout */}
             <div className="md:col-span-8 lg:col-span-7 space-y-3 sm:space-y-4 text-left">
-              {/* November Special Badge Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-sky-600 text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-sm">
-                <Calendar className="w-3.5 h-3.5 text-white" />
-                <span>NOVEMBER SPECIAL</span>
-              </div>
-
               {/* Title */}
               <h3 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
                 Whole House Air Duct Cleaning

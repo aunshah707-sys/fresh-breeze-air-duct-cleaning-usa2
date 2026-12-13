@@ -261,7 +261,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
           {activeCoupon && (
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
               <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>40% OFF Special Applied (<strong className="font-mono">{activeCoupon}</strong>)</span>
+              <span>40% OFF Applied (<strong className="font-mono">{activeCoupon}</strong>)</span>
             </div>
           )}
 

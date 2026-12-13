@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Tag, ArrowRight, ShieldCheck, CheckCircle2, Clock, Copy, Check } from 'lucide-react';
+import { X, Tag, ArrowRight, ShieldCheck, CheckCircle2, Clock, Copy, Check } from 'lucide-react';
 import { useCountdown } from '../utils/useCountdown';
 import { PROMO_COUPON_CODE } from '../../lib/pricing';
 
@@ -64,7 +64,7 @@ export const PromoModal: React.FC<PromoModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/35 dark:bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 animate-in fade-in overflow-y-auto w-full"
       role="dialog"
       aria-modal="true"
-      aria-label="November Special — 40% OFF"
+      aria-label="40% OFF"
       onClick={handleClose}
     >
       <div 
@@ -72,7 +72,7 @@ export const PromoModal: React.FC<PromoModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Liquid Glass Gradient Header */}
-        <div className="relative pt-4 pb-3 px-5 text-center bg-gradient-to-br from-sky-500/90 via-sky-600/90 to-emerald-600/90 text-white shrink-0 border-b border-white/20">
+        <div className="relative pt-5 pb-3.5 px-5 text-center bg-gradient-to-br from-sky-500/90 via-sky-600/90 to-emerald-600/90 text-white shrink-0 border-b border-white/20">
           {/* Close Button */}
           <button
             onClick={handleClose}
@@ -81,12 +81,6 @@ export const PromoModal: React.FC<PromoModalProps> = ({
           >
             <X className="w-4 h-4" />
           </button>
-
-          {/* Special Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10.5px] font-extrabold uppercase tracking-wider mb-1 border border-white/30">
-            <Sparkles className="w-3 h-3 text-emerald-300 animate-spin" style={{ animationDuration: '6s' }} />
-            <span>NOVEMBER SPECIAL</span>
-          </div>
 
           {/* 40% OFF */}
           <div className="text-3xl sm:text-4xl font-black tracking-tight font-display text-white drop-shadow-sm leading-none py-0.5">

@@ -1,8 +1,8 @@
 /**
- * November Promotion & Service Pricing Validation
+ * Promotion & Service Pricing Validation
  * 
  * Strict Server-Side Expiry Lock:
- * Promotion: November Special — 40% OFF
+ * Discount: 40% OFF
  * Coupon Code: FRESH40
  * Expiry: November 30, 2026 at exactly 11:59:59 PM America/New_York
  */
@@ -12,7 +12,7 @@ export const PROMO_EXPIRY_ISO = '2026-11-30T23:59:59-05:00';
 export const PROMO_EXPIRY_MS = 1796101199000; // Exact millisecond timestamp of 2026-11-30 23:59:59 America/New_York
 export const PROMO_COUPON_CODE = 'FRESH40';
 export const PROMO_DISCOUNT_PERCENT = 40;
-export const EXPIRED_MESSAGE = 'November offer has expired.';
+export const EXPIRED_MESSAGE = 'Offer has expired.';
 
 // Standard Regular Service Prices
 export const SERVICE_REGULAR_PRICES: Record<string, number> = {
@@ -112,7 +112,7 @@ export function calculatePricing(
       couponCode: PROMO_COUPON_CODE,
       couponValid: true,
       couponExpired: false,
-      message: 'November Special — 40% OFF applied!',
+      message: '40% OFF applied!',
       serverTime,
       expiryTime,
     };
@@ -129,7 +129,7 @@ export function calculatePricing(
       couponCode: 'FRESHOCT',
       couponValid: false,
       couponExpired: true,
-      message: 'October offer has expired. Use FRESH40 for November!',
+      message: 'Offer has expired.',
       serverTime,
       expiryTime,
     };

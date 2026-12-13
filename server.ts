@@ -138,7 +138,7 @@ async function startServer() {
 
       let pricingSummaryText = '';
       if (pricing.couponValid) {
-        pricingSummaryText = `Regular Price: $${pricing.regularPrice.toFixed(2)} | November Discount (${pricing.discountPercent}%): -$${pricing.discountAmount.toFixed(2)} (Coupon: ${pricing.couponCode}) | Final Price: $${pricing.finalPrice.toFixed(2)}`;
+        pricingSummaryText = `Regular Price: $${pricing.regularPrice.toFixed(2)} | Discount (${pricing.discountPercent}%): -$${pricing.discountAmount.toFixed(2)} (Coupon: ${pricing.couponCode}) | Final Price: $${pricing.finalPrice.toFixed(2)}`;
       } else if (pricing.couponExpired) {
         pricingSummaryText = `Regular Price: $${pricing.regularPrice.toFixed(2)} | Discount: $0.00 (Coupon ${effectiveCoupon} expired: ${pricing.message}) | Final Price: $${pricing.finalPrice.toFixed(2)}`;
       } else {
