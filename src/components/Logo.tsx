@@ -1,23 +1,35 @@
 import React, { useState } from 'react';
-import officialLogo from '../assets/images/fresh_breeze_official_logo.webp';
 
 interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   variant?: 'default' | 'white';
+  layout?: 'horizontal' | 'stacked';
 }
 
-export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', variant = 'default' }) => {
+export const Logo: React.FC<LogoProps> = ({
+  className = '',
+  size = 'md',
+  variant = 'default',
+  layout = 'horizontal',
+}) => {
   const [imageError, setImageError] = useState(false);
 
-  // Height mappings based on size
-  const heightClasses = {
-    sm: 'h-8 sm:h-10',
-    md: 'h-8 sm:h-11 md:h-12',
-    lg: 'h-12 sm:h-16',
+  const isDarkBg = variant === 'white';
+
+  // Responsive widths for horizontal navbar lockup (~155-185px on mobile)
+  const horizontalSizeClasses = {
+    sm: 'w-[148px] sm:w-[168px] h-auto',
+    md: 'w-[164px] sm:w-[192px] md:w-[212px] h-auto',
+    lg: 'w-[200px] sm:w-[240px] h-auto',
   };
 
-  const isDarkBg = variant === 'white';
+  // Height mappings for stacked badge (e.g. footer)
+  const stackedHeightClasses = {
+    sm: 'h-10 sm:h-12 w-auto',
+    md: 'h-14 sm:h-16 w-auto',
+    lg: 'h-16 sm:h-20 w-auto',
+  };
 
   if (imageError) {
     /* Fallback vector emblem */
@@ -39,47 +51,46 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', variant
             FRESH BREEZE
           </span>
           <span className="font-display font-bold text-[10px] uppercase tracking-widest text-emerald-500">
-            AIR DUCT CLEANING USA
+            DUCT CLEANING
           </span>
         </div>
       </div>
     );
   }
 
-  // When rendered on a dark background (such as the footer), enclose the original logo
-  // in a crisp, rounded white badge so the original colors, text, and circular emblem pop
-  // without any inversion or empty white placeholder box
-  if (isDarkBg) {
+  // Stacked clean badge for dark backgrounds (e.g. Footer)
+  if (isDarkBg || layout === 'stacked') {
     return (
       <div className={`inline-flex items-center ${className}`}>
-        <div className="bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl shadow-xs inline-flex items-center justify-center border border-white/20 hover:border-sky-400 transition-colors">
+        <div className="bg-white px-3 py-1.5 rounded-xl shadow-xs inline-flex items-center justify-center border border-white/20 hover:border-sky-400 transition-colors">
           <img
-            src={officialLogo}
-            alt="Fresh Breeze Air Duct Cleaning USA logo"
+            src="/images/fresh-breeze-logo-clean.webp"
+            alt="Fresh Breeze Duct Cleaning"
             loading="eager"
             decoding="async"
-            width={360}
-            height={360}
+            width={658}
+            height={505}
             onError={() => setImageError(true)}
-            className={`${heightClasses[size]} w-auto max-w-full object-contain shrink-0`}
+            className={`${stackedHeightClasses[size]} max-w-full object-contain shrink-0`}
           />
         </div>
       </div>
     );
   }
 
+  // Default horizontal lockup on crisp white background (Navbar & light headers)
   return (
     <div className={`inline-flex items-center ${className}`}>
-      <div className="inline-flex items-center justify-center dark:bg-white dark:p-0.5 dark:rounded-lg sm:dark:rounded-xl dark:shadow-xs dark:border dark:border-white/20 transition-all">
+      <div className="bg-white rounded-lg inline-flex items-center justify-center">
         <img
-          src={officialLogo}
-          alt="Fresh Breeze Air Duct Cleaning USA logo"
+          src="/images/fresh-breeze-logo-horizontal.webp"
+          alt="Fresh Breeze Duct Cleaning"
           loading="eager"
           decoding="async"
-          width={360}
-          height={360}
+          width={1313}
+          height={268}
           onError={() => setImageError(true)}
-          className={`${heightClasses[size]} w-auto max-w-full object-contain shrink-0`}
+          className={`${horizontalSizeClasses[size]} max-w-full object-contain shrink-0`}
         />
       </div>
     </div>

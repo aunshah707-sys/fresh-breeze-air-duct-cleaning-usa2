@@ -204,14 +204,14 @@
       (function() {
         try {
           var saved = localStorage.getItem('fresh_breeze_theme');
-          if (saved === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else if (saved === 'light') {
+          if (saved === 'light') {
             document.documentElement.classList.remove('dark');
-          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          } else {
             document.documentElement.classList.add('dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
       })();
     </script>
   </head>

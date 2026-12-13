@@ -13,7 +13,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({ onOpenQuote }) => {
       {/* Decorative gradient blur */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-80 bg-gradient-to-r from-sky-400/15 via-emerald-400/20 to-blue-500/15 blur-3xl pointer-events-none overflow-hidden" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative w-full max-w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full max-w-full">
         <div className="max-w-4xl mx-auto bg-gradient-to-br from-slate-900/95 via-sky-950/90 to-slate-900/95 text-white rounded-3xl p-6 sm:p-12 md:p-14 border border-white/20 shadow-[0_24px_60px_-15px_rgba(2,132,199,0.35),0_0_0_1px_rgba(255,255,255,0.1)_inset] relative overflow-hidden w-full max-w-full backdrop-blur-2xl">
           {/* Subtle background airflow lines */}
           <div className="absolute -top-16 -right-16 sm:-top-24 sm:-right-24 w-72 sm:w-96 h-72 sm:h-96 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none" />

@@ -57,7 +57,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       <div className="absolute top-1/4 right-0 w-80 h-80 bg-sky-200/40 dark:bg-sky-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-emerald-100/40 dark:bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full max-w-full space-y-8 sm:space-y-12">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full max-w-full space-y-8 sm:space-y-12 relative z-10">
         
         {/* Section Header matching Reference */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-left">

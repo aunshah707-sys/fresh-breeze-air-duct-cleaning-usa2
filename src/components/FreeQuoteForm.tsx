@@ -510,8 +510,8 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
 
   // Inline Form on Page
   return (
-    <section id="quote-form" className="py-12 sm:py-20 bg-linear-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 scroll-mt-10">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
+    <section id="quote-form" className="relative py-12 sm:py-20 bg-linear-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 scroll-mt-10">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] dark:text-white font-display">
             Get a Free Quote

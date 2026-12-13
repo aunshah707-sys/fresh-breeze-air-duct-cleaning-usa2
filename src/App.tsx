@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { IntroVideoSection } from './components/IntroVideoSection';
 import { ServicesSection } from './components/ServicesSection';
 import { WorkGallery } from './components/WorkGallery';
 import { CustomerFeedback } from './components/CustomerFeedback';
@@ -24,26 +25,23 @@ import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsAndConditions } from './components/TermsAndConditions';
 import { ServicePage } from './components/ServicePage';
 import { Chatbot } from './components/Chatbot';
+import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { updateDocumentSEO, setPageStructuredData } from './utils/seo';
 import { trackPageView, trackCtaClick } from './utils/analytics';
 
 const THEME_STORAGE_KEY = 'fresh_breeze_theme';
 
 const getInitialTheme = (): 'light' | 'dark' => {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
-    // Respect system preference only if the user has not previously selected a mode
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch (err) {
     console.error('Failed to read theme from localStorage', err);
   }
-  return 'light'; // Default to Light Mode for new visitors
+  return 'dark'; // Preserve dark navy iOS glass theme by default
 };
 
 export default function App() {
@@ -314,6 +312,7 @@ export default function App() {
   if (currentView === 'service') {
     return (
       <>
+        <SnowfallCanvas />
         <ServicePage
           serviceId={currentServiceSlug}
           onBackToHome={navigateToHome}
@@ -351,6 +350,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-sky-100 selection:text-sky-900 dark:selection:bg-sky-900/60 dark:selection:text-sky-200 flex flex-col transition-colors duration-200">
+      <SnowfallCanvas />
+
       {/* 1. Header Navigation */}
       <Navbar
         onOpenQuote={() => openQuoteModal()}
@@ -365,6 +366,9 @@ export default function App() {
           onOpenQuote={() => openQuoteModal()}
           onOpenCallback={() => openCallbackModal('Hero')}
         />
+
+        {/* 2.5 3D Cleaning Process Introduction Video */}
+        <IntroVideoSection />
 
         {/* 3. Our Services (Air Duct Cleaning, Dryer Vent Cleaning, HVAC Cleaning, Chimney Cleaning) */}
         <ServicesSection
