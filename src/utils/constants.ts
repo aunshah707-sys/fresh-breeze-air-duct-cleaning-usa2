@@ -29,11 +29,13 @@ Thank you.`;
 
 export const MAILTO_URL = `mailto:${BUSINESS_EMAIL}?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(EMAIL_BODY)}`;
 
+import { SNOWFALL_EXPIRY_MS } from '../../lib/pricing';
+
 /**
  * Seasonal Christmas Snowfall Configuration
  * Set SNOWFALL_ENABLED to false to manually disable snowfall at any time.
- * Snowfall also automatically disables after January 5, 2027.
+ * Snowfall stays active through January 5, 2027 America/New_York and then disables automatically.
  */
 export const SNOWFALL_ENABLED = true;
-export const SNOWFALL_END_DATE = new Date('2027-01-05T23:59:59');
+export const SNOWFALL_END_DATE = new Date(SNOWFALL_EXPIRY_MS);
 

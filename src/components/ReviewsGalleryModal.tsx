@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CUSTOMER_REVIEWS, CustomerReview } from '../data/reviewsData';
 import { trackEvent } from '../utils/analytics';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 
 interface ReviewsGalleryModalProps {
   isOpen: boolean;
@@ -40,13 +41,11 @@ export const ReviewsGalleryModal: React.FC<ReviewsGalleryModalProps> = ({
 
   // Lock body scroll when modal is open
   useEffect(() => {
-    if (isOpen) {
-      const originalStyle = window.getComputedStyle(document.body).overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalStyle;
-      };
-    }
+    if (!isOpen) return;
+    lockBodyScroll();
+    return () => {
+      unlockBodyScroll();
+    };
   }, [isOpen]);
 
   // Handle ESC and arrow key navigation

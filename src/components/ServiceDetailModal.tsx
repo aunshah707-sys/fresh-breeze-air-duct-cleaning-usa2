@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, CheckCircle, ShieldAlert, ArrowRight, Wind, Flame, Cpu, Sparkles } from 'lucide-react';
 import airDuctImg from '../assets/images/service_air_duct_cleaning.webp';
 import airDuctSmImg from '../assets/images/service_air_duct_cleaning_sm.webp';
@@ -9,6 +9,7 @@ import hvacSmImg from '../assets/images/hero_air_duct_technician_mobile.webp';
 import chimneyImg from '../assets/images/service_chimney_cleaning.webp';
 import chimneySmImg from '../assets/images/service_chimney_cleaning_sm.webp';
 import { EquipmentSection } from './EquipmentSection';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 
 export interface ServiceDetail {
   id: string;
@@ -173,9 +174,23 @@ interface ServiceDetailModalProps {
 }
 
 export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ serviceId, onClose, onSelectForQuote }) => {
-  if (!serviceId) return null;
+  const service = serviceId ? SERVICES_DATA.find((s) => s.id === serviceId) : undefined;
 
-  const service = SERVICES_DATA.find((s) => s.id === serviceId);
+  useEffect(() => {
+    if (!service) return;
+    lockBodyScroll();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unlockBodyScroll();
+    };
+  }, [service, onClose]);
+
   if (!service) return null;
 
   const getIcon = () => {
@@ -189,12 +204,16 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ serviceI
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/40 backdrop-blur-md overflow-y-auto">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/40 backdrop-blur-md overflow-y-auto"
+      onClick={onClose}
+    >
       <div 
         className="relative w-full max-w-[calc(100vw-1.25rem)] sm:max-w-2xl max-h-[90vh] flex flex-col glass-surface backdrop-blur-2xl rounded-3xl shadow-[0_24px_60px_-12px_rgba(2,132,199,0.25),0_0_0_1px_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] border border-white/80 dark:border-white/10 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200 text-left"
         role="dialog"
         aria-modal="true"
         aria-labelledby="service-detail-modal-title"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header Image */}
         <div className="relative h-44 sm:h-56 bg-slate-900 overflow-hidden shrink-0">

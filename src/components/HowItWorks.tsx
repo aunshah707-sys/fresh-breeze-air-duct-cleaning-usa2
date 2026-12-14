@@ -34,7 +34,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenQuote }) => {
   ];
 
   return (
-    <section id="how-it-works" className="py-16 sm:py-24 bg-gradient-to-b from-white via-sky-50/40 to-white dark:from-slate-950 dark:via-[#091427] dark:to-slate-950 relative overflow-hidden w-full max-w-full transition-colors duration-300">
+    <section id="how-it-works" className="py-16 sm:py-24 scroll-mt-28 bg-gradient-to-b from-white via-sky-50/40 to-white dark:from-slate-950 dark:via-[#091427] dark:to-slate-950 relative overflow-hidden w-full max-w-full transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full relative z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-20">

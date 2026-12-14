@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Send, 
   CheckCircle2, 
@@ -17,12 +17,14 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { 
-  getServiceRegularPrice, 
-  PROMO_COUPON_CODE, 
+  CHRISTMAS_COUPON_CODE,
+  EXPIRED_MESSAGE,
   PricingResult,
   calculatePricing 
 } from '../../lib/pricing';
 import { trackLeadSubmission } from '../utils/analytics';
+import { useSeasonalPromo } from '../utils/useSeasonalPromo';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 
 interface FreeQuoteFormProps {
   initialService?: string;
@@ -59,11 +61,22 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [quoteReferenceId, setQuoteReferenceId] = useState('');
   const [submittedPricing, setSubmittedPricing] = useState<PricingResult | null>(null);
+  const modalCardRef = useRef<HTMLDivElement | null>(null);
+  const prevActiveElRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
-  // Determine active coupon (e.g. FRESH40 passed via Claim Offer)
-  const activeCoupon = (appliedPromo && appliedPromo.trim()) 
-    ? (appliedPromo.toUpperCase().includes('FRESH40') || appliedPromo.includes('40') ? PROMO_COUPON_CODE : appliedPromo.trim().toUpperCase())
+  const seasonal = useSeasonalPromo();
+  const normalizedPromo = appliedPromo && appliedPromo.trim() ? appliedPromo.trim().toUpperCase() : null;
+  const previewPricing = normalizedPromo
+    ? calculatePricing(formData.serviceNeeded, normalizedPromo)
     : null;
+  const activeCoupon =
+    normalizedPromo && previewPricing?.couponValid ? normalizedPromo : null;
+  const isPromoExpired = Boolean(
+    normalizedPromo &&
+      ((normalizedPromo === CHRISTMAS_COUPON_CODE && !seasonal.isChristmasActive) ||
+        previewPricing?.couponExpired)
+  );
 
   // Update initial service if changed
   useEffect(() => {
@@ -78,6 +91,56 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
       setFormData((prev) => ({ ...prev, zipCode: initialLocation }));
     }
   }, [initialLocation]);
+
+  // Lock background scroll, manage focus, reset stale submission state on close, and handle Escape in modal mode
+  useEffect(() => {
+    if (!isModal) return;
+
+    if (isOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      prevActiveElRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const card = modalCardRef.current;
+      if (card && !card.contains(document.activeElement)) {
+        const firstInput = card.querySelector<HTMLElement>(
+          'input:not([disabled]), select:not([disabled]), button:not([disabled])'
+        );
+        try {
+          (firstInput || card).focus({ preventScroll: true });
+        } catch {
+          (firstInput || card).focus?.();
+        }
+      }
+    } else if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      setIsSubmitted(false);
+      setSubmitError(null);
+      setSubmittedPricing(null);
+      setErrors({});
+      const prevEl = prevActiveElRef.current;
+      prevActiveElRef.current = null;
+      if (prevEl && prevEl.isConnected) {
+        try {
+          prevEl.focus({ preventScroll: true });
+        } catch {
+          prevEl.focus?.();
+        }
+      }
+    }
+
+    if (!isOpen) return;
+    lockBodyScroll();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && onClose) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unlockBodyScroll();
+    };
+  }, [isModal, isOpen, onClose]);
 
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
@@ -257,11 +320,30 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
       ) : (
         /* Single-step Compact Form */
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3.5">
-          {/* Active Promo Notification (if passed) */}
-          {activeCoupon && (
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
-              <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>40% OFF Applied (<strong className="font-mono">{activeCoupon}</strong>)</span>
+          {/* Active Promo Notification (if valid) */}
+          {activeCoupon && previewPricing && (
+            <div className="flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+              <div className="flex items-center gap-2 min-w-0">
+                <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>
+                  40% OFF Applied (<strong className="font-mono">{activeCoupon}</strong>)
+                  {formData.serviceNeeded === 'Air Duct Cleaning' && (
+                    <span className="ml-1.5 text-emerald-700 dark:text-emerald-200 font-bold">
+                      • ${previewPricing.finalPrice.toFixed(2)}
+                    </span>
+                  )}
+                </span>
+              </div>
+              <span className="text-[11px] line-through opacity-70 shrink-0">
+                ${previewPricing.regularPrice}
+              </span>
+            </div>
+          )}
+
+          {isPromoExpired && (
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>{EXPIRED_MESSAGE} Standard pricing applies.</span>
             </div>
           )}
 
@@ -280,7 +362,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                   required
                   placeholder="e.g. John Miller"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   className={`w-full px-3.5 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-sm text-[#0f172a] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-colors ${
                     errors.name ? 'border-red-400 bg-red-50/50' : 'border-slate-200 dark:border-slate-700'
                   }`}
@@ -301,7 +383,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                 required
                 placeholder="(555) 123-4567"
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                 className={`w-full px-3.5 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-sm text-[#0f172a] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-colors ${
                   errors.phone ? 'border-red-400 bg-red-50/50' : 'border-slate-200 dark:border-slate-700'
                 }`}
@@ -321,7 +403,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                 required
                 placeholder="e.g. 78701"
                 value={formData.zipCode}
-                onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
+                onChange={(e) => setFormData((prev) => ({ ...prev, zipCode: e.target.value }))}
                 className={`w-full px-3.5 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-sm text-[#0f172a] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-colors ${
                   errors.zipCode ? 'border-red-400 bg-red-50/50' : 'border-slate-200 dark:border-slate-700'
                 }`}
@@ -338,7 +420,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                 id={`${idPrefix}-service`}
                 name="serviceNeeded"
                 value={formData.serviceNeeded}
-                onChange={(e) => setFormData({ ...formData, serviceNeeded: e.target.value })}
+                onChange={(e) => setFormData((prev) => ({ ...prev, serviceNeeded: e.target.value }))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-[#0f172a] dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-colors cursor-pointer"
               >
                 <option value="Air Duct Cleaning">Air Duct Cleaning</option>
@@ -377,7 +459,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                       name="email"
                       placeholder="e.g. name@example.com"
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-[#0f172a] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500/30"
                     />
                     {errors.email && <p className="mt-1 text-[11px] text-red-600">{errors.email}</p>}
@@ -394,7 +476,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                       type="date"
                       name="preferredDate"
                       value={formData.preferredDate}
-                      onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, preferredDate: e.target.value }))}
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-[#0f172a] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-500/30"
                     />
                   </div>
@@ -412,7 +494,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
                     rows={2}
                     placeholder="Tell us about your home (e.g. number of vents, last cleaned date)..."
                     value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-[#0f172a] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500/30"
                   />
                 </div>
@@ -473,7 +555,9 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
         aria-labelledby="quote-dialog-title"
       >
         <div 
-          className="relative w-full max-w-lg bg-[#f0f7fc] dark:bg-slate-900 rounded-3xl shadow-2xl border border-sky-100 dark:border-slate-800 overflow-hidden my-auto max-h-[92dvh] flex flex-col text-left"
+          ref={modalCardRef}
+          tabIndex={-1}
+          className="relative w-full max-w-lg bg-[#f0f7fc] dark:bg-slate-900 rounded-3xl shadow-2xl border border-sky-100 dark:border-slate-800 overflow-hidden my-auto max-h-[92dvh] flex flex-col text-left focus:outline-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -510,7 +594,7 @@ export const FreeQuoteForm: React.FC<FreeQuoteFormProps> = ({
 
   // Inline Form on Page
   return (
-    <section id="quote-form" className="relative py-12 sm:py-20 bg-linear-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 scroll-mt-10">
+    <section id="quote-form" className="relative py-12 sm:py-20 bg-linear-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 scroll-mt-28">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] dark:text-white font-display">

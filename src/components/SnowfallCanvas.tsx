@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { SNOWFALL_ENABLED, SNOWFALL_END_DATE } from '../utils/constants';
+import { SNOWFALL_ENABLED } from '../utils/constants';
+import { isSnowfallPeriodActive } from '../../lib/pricing';
 
 interface Snowflake {
   x: number;
@@ -11,25 +12,30 @@ interface Snowflake {
   swayFreq: number;
   phase: number;
   opacity: number;
-  icyTint: boolean;
+  spriteIndex: number;
 }
 
 interface SnowfallCanvasProps {
   enabled?: boolean;
 }
 
+/**
+ * Optimized single-layer seasonal snowfall canvas.
+ * Pre-renders white and icy-blue snowflake sprites onto offscreen canvases once
+ * so each animation frame avoids allocating per-flake radial gradients.
+ * Automatically active through January 5, 2027 America/New_York and pauses
+ * cleanly when hidden or on prefers-reduced-motion.
+ */
 export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
   enabled = SNOWFALL_ENABLED,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    // Respect manual toggle and automatic expiry after January 5, 2027
-    if (!enabled || Date.now() > SNOWFALL_END_DATE.getTime()) {
+    if (!enabled || !isSnowfallPeriodActive(Date.now())) {
       return;
     }
 
-    // Respect user reduced-motion preference
     const motionQuery = window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)')
       : null;
@@ -43,32 +49,67 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
+    // Pre-render crisp offscreen snowflake sprites to eliminate per-frame gradient allocations
+    const createSprite = (icyTint: boolean): HTMLCanvasElement | null => {
+      const sprite = document.createElement('canvas');
+      const size = 24;
+      sprite.width = size;
+      sprite.height = size;
+      const sctx = sprite.getContext('2d');
+      if (!sctx) return null;
+
+      const half = size / 2;
+      const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
+      if (icyTint) {
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.72)');
+        grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        grad.addColorStop(0.6, 'rgba(240, 249, 255, 0.55)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      }
+
+      sctx.fillStyle = grad;
+      sctx.beginPath();
+      sctx.arc(half, half, half, 0, Math.PI * 2);
+      sctx.fill();
+      return sprite;
+    };
+
+    const sprites = [createSprite(false), createSprite(true)];
+
     let animationFrameId: number | null = null;
+    let resizeRafId: number | null = null;
     let isRunning = false;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let flakes: Snowflake[] = [];
     let lastTimestamp = 0;
 
     const getTargetFlakeCount = (viewportWidth: number) => {
-      // ~25-30 snowflakes on mobile, ~50-60 snowflakes on desktop
-      return viewportWidth < 768 ? 28 : 56;
+      const saveData = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+      const cores = navigator.hardwareConcurrency || 4;
+      if (saveData || cores <= 2) {
+        return viewportWidth < 768 ? 16 : 28;
+      }
+      return viewportWidth < 768 ? 24 : 44;
     };
 
     const createFlake = (randomY: boolean): Snowflake => {
-      const radius = 1.4 + Math.random() * 2.3; // small delicate snowflakes
+      const radius = 1.4 + Math.random() * 2.1;
       return {
         x: Math.random() * width,
         y: randomY ? Math.random() * height : -10 - Math.random() * 30,
         radius,
-        speedY: 18 + Math.random() * 26, // px per second
-        driftX: (Math.random() - 0.5) * 8, // subtle ambient horizontal breeze
-        swayAmp: 10 + Math.random() * 18,
-        swayFreq: 0.4 + Math.random() * 0.7,
+        speedY: 18 + Math.random() * 24,
+        driftX: (Math.random() - 0.5) * 8,
+        swayAmp: 10 + Math.random() * 16,
+        swayFreq: 0.4 + Math.random() * 0.65,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.32 + Math.random() * 0.5,
-        icyTint: Math.random() < 0.42, // subtle icy-blue highlights
+        opacity: 0.32 + Math.random() * 0.48,
+        spriteIndex: Math.random() < 0.42 ? 1 : 0,
       };
     };
 
@@ -80,7 +121,7 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
     const resizeCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -99,13 +140,26 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
       }
     };
 
+    const scheduleResize = () => {
+      if (resizeRafId !== null) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = null;
+        resizeCanvas();
+      });
+    };
+
     const renderFrame = (timestamp: number) => {
       if (!isRunning) return;
+
+      if (!isSnowfallPeriodActive(Date.now())) {
+        ctx.clearRect(0, 0, width, height);
+        stopAnimation();
+        return;
+      }
 
       if (!lastTimestamp) {
         lastTimestamp = timestamp;
       }
-      // Clamp delta time so tab switches or frame hiccups don't jump flakes
       const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
       lastTimestamp = timestamp;
 
@@ -119,7 +173,6 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
           Math.cos(timeSec * flake.swayFreq + flake.phase) * flake.swayAmp * 0.35;
         flake.x += (flake.driftX + swayVelocity) * dt;
 
-        // Wrap around edges smoothly
         if (flake.y > height + 10) {
           flake.y = -10;
           flake.x = Math.random() * width;
@@ -130,47 +183,21 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
           flake.x = width + 10;
         }
 
-        // Draw crisp small snowflake with subtle icy-blue highlight
-        ctx.save();
+        const sprite = sprites[flake.spriteIndex];
         ctx.globalAlpha = flake.opacity;
-
-        if (flake.icyTint) {
-          const grad = ctx.createRadialGradient(
-            flake.x,
-            flake.y,
-            0,
-            flake.x,
-            flake.y,
-            flake.radius * 1.9
-          );
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-          grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.72)'); // icy-blue highlight
-          grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.radius * 1.9, 0, Math.PI * 2);
-          ctx.fill();
+        if (sprite) {
+          const drawSize = flake.radius * 3.4;
+          const halfDraw = drawSize * 0.5;
+          ctx.drawImage(sprite, flake.x - halfDraw, flake.y - halfDraw, drawSize, drawSize);
         } else {
-          const grad = ctx.createRadialGradient(
-            flake.x,
-            flake.y,
-            0,
-            flake.x,
-            flake.y,
-            flake.radius * 1.5
-          );
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          grad.addColorStop(0.65, 'rgba(240, 249, 255, 0.55)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = grad;
+          ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.radius * 1.5, 0, Math.PI * 2);
+          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        ctx.restore();
       }
 
+      ctx.globalAlpha = 1;
       animationFrameId = window.requestAnimationFrame(renderFrame);
     };
 
@@ -211,19 +238,20 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
       startAnimation();
     }
 
-    window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('resize', scheduleResize, { passive: true });
     document.addEventListener('visibilitychange', handleVisibilityChange);
     motionQuery?.addEventListener('change', handleMotionChange);
 
     return () => {
       stopAnimation();
-      window.removeEventListener('resize', resizeCanvas);
+      if (resizeRafId !== null) window.cancelAnimationFrame(resizeRafId);
+      window.removeEventListener('resize', scheduleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery?.removeEventListener('change', handleMotionChange);
     };
   }, [enabled]);
 
-  if (!enabled || Date.now() > SNOWFALL_END_DATE.getTime()) {
+  if (!enabled || !isSnowfallPeriodActive(Date.now())) {
     return null;
   }
 

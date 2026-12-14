@@ -71,7 +71,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
   return (
     <section
       id="home"
-      className="relative pt-3 pb-8 sm:pt-6 sm:pb-16 lg:pt-8 lg:pb-24 overflow-hidden w-full max-w-full bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-white dark:from-[#091427] dark:via-[#0c1a33] dark:to-slate-950 transition-colors duration-300"
+      className="relative pt-3 pb-8 sm:pt-6 sm:pb-16 lg:pt-8 lg:pb-24 scroll-mt-28 overflow-x-clip w-full max-w-full bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-white dark:from-[#091427] dark:via-[#0c1a33] dark:to-slate-950 transition-colors duration-300"
     >
       {/* Ambient background atmosphere - soft sky blue with subtle natural accents */}
       <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 sm:w-[32rem] h-80 sm:h-[32rem] rounded-full bg-sky-200/50 dark:bg-sky-600/15 blur-3xl pointer-events-none" />
@@ -95,7 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
           {/* Frosted Glass Backdrop Layer (sits behind snowfall & content) */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 rounded-3xl sm:rounded-[2.5rem] bg-white/70 dark:bg-slate-900/70 backdrop-blur-2xl border border-white/85 dark:border-white/10 shadow-[0_16px_40px_rgba(2,132,199,0.1),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.5)] pointer-events-none z-0"
+            className="absolute inset-0 rounded-3xl sm:rounded-[2.5rem] bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border border-white/85 dark:border-white/10 shadow-[0_16px_40px_rgba(2,132,199,0.1),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.5)] pointer-events-none z-0"
           />
 
           <div className="grid grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-center">
@@ -174,13 +174,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
             </div>
 
             {/* Hero Action Buttons (spans below on mobile, sits under badges on desktop) */}
-            <div className="col-span-12 lg:col-span-7 flex flex-row items-center gap-2 sm:gap-4 pt-1 sm:pt-2 relative z-10">
+            <div className="col-span-12 lg:col-span-7 flex flex-row items-center gap-1.5 min-[360px]:gap-2 sm:gap-4 pt-1 sm:pt-2 relative z-10">
               {/* Primary: GET A FREE QUOTE (Cyan-blue to Emerald gradient) */}
               <button
                 onClick={onOpenQuote}
-                className="grow sm:grow-0 px-3.5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-gradient-to-r from-sky-500 via-sky-600 to-emerald-500 hover:from-sky-400 hover:via-sky-500 hover:to-emerald-400 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(2,132,199,0.35)] hover:shadow-[0_12px_30px_rgba(16,185,129,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-white/25 shrink-0 min-w-0"
+                className="grow sm:grow-0 px-2.5 min-[360px]:px-3.5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-gradient-to-r from-sky-500 via-sky-600 to-emerald-500 hover:from-sky-400 hover:via-sky-500 hover:to-emerald-400 text-white font-extrabold text-[11px] min-[360px]:text-xs sm:text-sm tracking-tight min-[360px]:tracking-wide shadow-[0_8px_24px_rgba(2,132,199,0.35)] hover:shadow-[0_12px_30px_rgba(16,185,129,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer border border-white/25 whitespace-nowrap"
               >
-                <span className="truncate">GET A FREE QUOTE</span>
+                <span>GET A FREE QUOTE</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-100 shrink-0" />
               </button>
 
@@ -188,11 +188,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               <a
                 href="tel:+17372821351"
                 onClick={() => trackContactClick('phone', '+17372821351', 'Hero Call Button')}
-                className="grow sm:grow-0 px-3 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-white/85 dark:bg-slate-800/85 hover:bg-white dark:hover:bg-slate-700 backdrop-blur-md border border-white/90 dark:border-white/10 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap min-w-0"
+                className="grow sm:grow-0 px-2.5 min-[360px]:px-3 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-white/85 dark:bg-slate-800/85 hover:bg-white dark:hover:bg-slate-700 backdrop-blur-md border border-white/90 dark:border-white/10 text-slate-800 dark:text-slate-100 font-bold text-[11px] min-[360px]:text-xs sm:text-sm shadow-xs hover:shadow transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer whitespace-nowrap"
                 aria-label="Call Fresh Breeze at (737) 282-1351"
               >
-                <span className="shrink-0 text-xs sm:text-sm">📞</span>
-                <span className="truncate">(737) 282-1351</span>
+                <span className="shrink-0 text-[11px] min-[360px]:text-xs sm:text-sm">📞</span>
+                <span>(737) 282-1351</span>
               </a>
             </div>
 

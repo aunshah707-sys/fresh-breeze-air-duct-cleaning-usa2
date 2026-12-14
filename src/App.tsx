@@ -28,6 +28,9 @@ import { Chatbot } from './components/Chatbot';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { updateDocumentSEO, setPageStructuredData } from './utils/seo';
 import { trackPageView, trackCtaClick } from './utils/analytics';
+import { SNOWFALL_ENABLED } from './utils/constants';
+import { useSeasonalPromo } from './utils/useSeasonalPromo';
+import { CHRISTMAS_COUPON_CODE } from '../lib/pricing';
 
 const THEME_STORAGE_KEY = 'fresh_breeze_theme';
 
@@ -54,7 +57,16 @@ export default function App() {
   const [selectedQuoteService, setSelectedQuoteService] = useState<string>('Air Duct Cleaning');
   const [selectedQuoteLocation, setSelectedQuoteLocation] = useState<string>('');
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+  const seasonal = useSeasonalPromo();
+
+  // Clear applied CHRISTMAS40 automatically if offer expires while tab is open
+  useEffect(() => {
+    if (!seasonal.isChristmasActive && appliedPromo === CHRISTMAS_COUPON_CODE) {
+      setAppliedPromo(null);
+    }
+  }, [seasonal.isChristmasActive, appliedPromo]);
 
   // Sync theme class on <html> and update theme-color meta tag
   useEffect(() => {
@@ -273,11 +285,11 @@ export default function App() {
     openQuoteModal(undefined, location);
   };
 
-  const handleClaimPromo = (couponCode?: string) => {
-    const code = couponCode || 'FRESH40';
+  const handleClaimPromo = (couponCode?: string, serviceName?: string) => {
+    const code = couponCode || seasonal.activeCouponCode;
     trackCtaClick(`Claim Promo: ${code}`, 'Promo Banner/Popup');
     setAppliedPromo(code);
-    openQuoteModal();
+    openQuoteModal(serviceName || 'Air Duct Cleaning');
   };
 
   const openCallbackModal = (source: string = 'General') => {
@@ -312,13 +324,15 @@ export default function App() {
   if (currentView === 'service') {
     return (
       <>
-        <SnowfallCanvas />
+        <SnowfallCanvas enabled={SNOWFALL_ENABLED && seasonal.isSnowfallActive} />
         <ServicePage
           serviceId={currentServiceSlug}
           onBackToHome={navigateToHome}
           onOpenQuote={(serviceName) => openQuoteModal(serviceName)}
           onOpenCallback={() => openCallbackModal('Service Page')}
           onNavigateToService={navigateToService}
+          onOpenPrivacyPolicy={navigateToPrivacy}
+          onOpenTerms={navigateToTerms}
           theme={theme}
           onToggleTheme={handleToggleTheme}
         />
@@ -348,9 +362,16 @@ export default function App() {
     );
   }
 
+  const hasBlockingModal =
+    isQuoteModalOpen ||
+    isCallModalOpen ||
+    isReviewsGalleryOpen ||
+    selectedServiceId !== null ||
+    isMobileMenuOpen;
+
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-sky-100 selection:text-sky-900 dark:selection:bg-sky-900/60 dark:selection:text-sky-200 flex flex-col transition-colors duration-200">
-      <SnowfallCanvas />
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-sky-100 selection:text-sky-900 dark:selection:bg-sky-900/60 dark:selection:text-sky-200 flex flex-col transition-colors duration-200">
+      <SnowfallCanvas enabled={SNOWFALL_ENABLED && seasonal.isSnowfallActive} />
 
       {/* 1. Header Navigation */}
       <Navbar
@@ -358,9 +379,10 @@ export default function App() {
         onOpenCallback={() => openCallbackModal('Navbar')}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        onMenuOpenChange={setIsMobileMenuOpen}
       />
 
-      <main className="grow pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0 w-full max-w-full overflow-x-hidden">
+      <main className="grow pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0 w-full max-w-full overflow-x-clip">
         {/* 2. Hero */}
         <Hero
           onOpenQuote={() => openQuoteModal()}
@@ -374,8 +396,10 @@ export default function App() {
         <ServicesSection
           onLearnMore={(serviceId) => navigateToService(serviceId)}
           onSelectServiceForQuote={(serviceTitle) => openQuoteModal(serviceTitle)}
-          onClaimOffer={(code) => handleClaimPromo(code)}
+          onClaimOffer={(code, serviceName) => handleClaimPromo(code, serviceName)}
           onViewAllReviews={() => setIsReviewsGalleryOpen(true)}
+          isChristmasActive={seasonal.isChristmasActive}
+          activeCouponCode={seasonal.activeCouponCode}
         />
 
         {/* 3.5 Work Gallery (A CLOSER LOOK - Before/After Slider & Field Photography) */}
@@ -465,8 +489,12 @@ export default function App() {
         }}
       />
 
-      {/* 40% OFF Promotional Popup (Displays once per session after 2-3 sec delay) */}
-      <PromoModal onClaimOffer={handleClaimPromo} />
+      {/* Seasonal Christmas 40% OFF Promotional Popup */}
+      <PromoModal
+        isChristmasActive={seasonal.isChristmasActive}
+        hasBlockingModal={hasBlockingModal}
+        onClaimOffer={handleClaimPromo}
+      />
 
       {/* Floating Chatbot Assistant with Instagram DM Quick-Action */}
       <Chatbot 

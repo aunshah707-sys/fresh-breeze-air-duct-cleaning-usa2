@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Clock, ShieldCheck, X, CheckCircle2, AlertCircle, Send, User, Mail, Wrench, MessageSquare } from 'lucide-react';
-import { useCountdown } from '../utils/useCountdown';
-import { EXPIRED_MESSAGE } from '../../lib/pricing';
+import { calculatePricing, EXPIRED_MESSAGE } from '../../lib/pricing';
+import { useSeasonalPromo } from '../utils/useSeasonalPromo';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 import { trackLeadSubmission } from '../utils/analytics';
 
 interface CallModalProps {
@@ -31,9 +32,62 @@ export const CallModal: React.FC<CallModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const countdown = useCountdown();
+  const modalCardRef = useRef<HTMLDivElement | null>(null);
+  const prevActiveElRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  useSeasonalPromo();
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      prevActiveElRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const card = modalCardRef.current;
+      if (card && !card.contains(document.activeElement)) {
+        const firstControl = card.querySelector<HTMLElement>(
+          'input:not([disabled]), select:not([disabled]), button:not([disabled])'
+        );
+        try {
+          (firstControl || card).focus({ preventScroll: true });
+        } catch {
+          (firstControl || card).focus?.();
+        }
+      }
+    } else if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      setSuccessMessage(null);
+      setErrorMessage(null);
+      const prevEl = prevActiveElRef.current;
+      prevActiveElRef.current = null;
+      if (prevEl && prevEl.isConnected) {
+        try {
+          prevEl.focus({ preventScroll: true });
+        } catch {
+          prevEl.focus?.();
+        }
+      }
+    }
+
+    if (!isOpen) return;
+    lockBodyScroll();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unlockBodyScroll();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const promoPricing = appliedPromo
+    ? calculatePricing(formData.serviceNeeded, appliedPromo)
+    : null;
+  const isAppliedPromoExpired = Boolean(promoPricing?.couponExpired);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,7 +161,9 @@ export const CallModal: React.FC<CallModalProps> = ({
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-[calc(100vw-1.25rem)] sm:max-w-lg glass-surface backdrop-blur-2xl rounded-3xl shadow-[0_24px_60px_-12px_rgba(2,132,199,0.25),0_0_0_1px_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] border border-white/80 dark:border-white/10 overflow-hidden my-auto max-h-[90vh] flex flex-col transform transition-all duration-300 animate-in zoom-in-95 text-left"
+        ref={modalCardRef}
+        tabIndex={-1}
+        className="relative w-full max-w-[calc(100vw-1.25rem)] sm:max-w-lg glass-surface backdrop-blur-2xl rounded-3xl shadow-[0_24px_60px_-12px_rgba(2,132,199,0.25),0_0_0_1px_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] border border-white/80 dark:border-white/10 overflow-hidden my-auto max-h-[90vh] flex flex-col transform transition-all duration-300 animate-in zoom-in-95 text-left focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="callback-modal-title"
@@ -171,7 +227,7 @@ export const CallModal: React.FC<CallModalProps> = ({
             /* The Callback Form */
             <form onSubmit={handleSubmit} className="space-y-4">
               {appliedPromo && (
-                countdown.isExpired ? (
+                isAppliedPromoExpired ? (
                   <div className="p-3 rounded-2xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-700 flex items-center justify-between gap-2.5 text-xs text-rose-800 dark:text-rose-300 animate-in fade-in shadow-xs">
                     <div className="flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
@@ -232,7 +288,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                   required
                   placeholder="e.g. John Miller"
                   value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
                   className="w-full px-4 py-3 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 shadow-2xs transition-all"
                 />
               </div>
@@ -251,7 +307,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     required
                     placeholder="(555) 123-4567"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                     className="w-full px-4 py-3 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 shadow-2xs transition-all"
                   />
                 </div>
@@ -269,7 +325,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     required
                     placeholder="john@example.com"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                     className="w-full px-4 py-3 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 shadow-2xs transition-all"
                   />
                 </div>
@@ -287,7 +343,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     name="serviceNeeded"
                     aria-label="Service Needed"
                     value={formData.serviceNeeded}
-                    onChange={(e) => setFormData({ ...formData, serviceNeeded: e.target.value })}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, serviceNeeded: e.target.value }))}
                     className="w-full px-4 py-3 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 font-medium text-slate-800 dark:text-slate-100 shadow-2xs transition-all"
                   >
                     <option value="Air Duct Cleaning">Air Duct Cleaning</option>
@@ -308,7 +364,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     name="preferredTime"
                     aria-label="Preferred Callback Time"
                     value={formData.preferredTime}
-                    onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, preferredTime: e.target.value }))}
                     className="w-full px-4 py-3 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 font-medium text-slate-800 dark:text-slate-100 shadow-2xs transition-all"
                   >
                     <option value="As Soon As Possible">As Soon As Possible</option>
@@ -331,7 +387,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                   rows={2}
                   placeholder="Optional details about your home or question..."
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
                   className="w-full px-4 py-2.5 rounded-2xl border border-white/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-sky-400/30 focus:border-sky-500 shadow-2xs transition-all"
                 />
               </div>

@@ -19,9 +19,9 @@ export const Logo: React.FC<LogoProps> = ({
 
   // Responsive widths for horizontal navbar lockup (~155-185px on mobile)
   const horizontalSizeClasses = {
-    sm: 'w-[148px] sm:w-[168px] h-auto',
-    md: 'w-[164px] sm:w-[192px] md:w-[212px] h-auto',
-    lg: 'w-[200px] sm:w-[240px] h-auto',
+    sm: 'w-[144px] sm:w-[168px] h-auto',
+    md: 'w-[148px] min-[360px]:w-[164px] sm:w-[192px] md:w-[212px] h-auto',
+    lg: 'w-[192px] sm:w-[240px] h-auto',
   };
 
   // Height mappings for stacked badge (e.g. footer)

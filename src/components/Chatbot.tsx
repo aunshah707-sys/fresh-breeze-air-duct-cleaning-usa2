@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   MessageCircle, 
   X, 
@@ -40,6 +40,17 @@ export const Chatbot: React.FC<ChatbotProps> = ({
     }
   ]);
   const [inputValue, setInputValue] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   const handleSendMessage = (textToSend?: string) => {
     const text = textToSend || inputValue.trim();

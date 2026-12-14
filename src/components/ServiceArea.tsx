@@ -17,7 +17,7 @@ export const ServiceArea: React.FC<ServiceAreaProps> = ({ onCheckZip }) => {
   };
 
   return (
-    <section id="service-area" className="py-16 sm:py-24 bg-linear-to-b from-sky-50/30 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/40 dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-200">
+    <section id="service-area" className="py-16 sm:py-24 scroll-mt-28 bg-linear-to-b from-sky-50/30 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/40 dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-200">
       {/* Ambient background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-r from-sky-400/10 via-emerald-400/10 to-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 

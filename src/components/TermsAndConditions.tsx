@@ -48,7 +48,7 @@ export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-linear-to-b from-sky-50/40 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-linear-to-b from-sky-50/40 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
       {/* Top Sticky Header */}
       <header className="sticky top-0 z-40 glass-surface border-b border-white/80 dark:border-white/10 backdrop-blur-xl w-full max-w-full shadow-2xs">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">

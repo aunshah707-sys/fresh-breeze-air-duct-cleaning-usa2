@@ -54,7 +54,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ onOpenQuote }) => {
   ];
 
   return (
-    <section id="why-us" className="py-16 sm:py-24 bg-gradient-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-[#091427] dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-300">
+    <section id="why-us" className="py-16 sm:py-24 scroll-mt-28 bg-gradient-to-b from-white via-sky-50/50 to-white dark:from-slate-950 dark:via-[#091427] dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">

@@ -7,31 +7,36 @@ export default async (req: Request) => {
   }
 
   try {
-    const { 
-      fullName, 
-      name, 
-      phone, 
-      email, 
-      cityState, 
-      serviceNeeded, 
-      preferredDate, 
-      message, 
-      quoteReferenceId, 
-      couponCode 
+    const {
+      fullName,
+      name,
+      phone,
+      email,
+      cityState,
+      zipCode,
+      serviceNeeded,
+      preferredDate,
+      message,
+      quoteReferenceId,
+      couponCode,
     } = await req.json();
-    
-    const customerName = (fullName || name || '').trim();
 
-    if (!customerName || !phone || !email || !serviceNeeded || !cityState) {
+    const customerName = (fullName || name || '').trim();
+    const location = (zipCode || cityState || '').trim();
+
+    if (!customerName || !phone || !serviceNeeded || !location) {
       return Response.json({
         success: false,
-        error: 'Please fill in all required fields (Full Name, Phone, Email, Location, and Service).',
+        error: 'Please fill in all required fields (Full Name, Phone, ZIP Code, and Service).',
       }, { status: 400 });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return Response.json({ success: false, error: 'Please provide a valid email address.' }, { status: 400 });
+    const emailTrimmed = (email || '').trim();
+    if (emailTrimmed) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailTrimmed)) {
+        return Response.json({ success: false, error: 'Please provide a valid email address.' }, { status: 400 });
+      }
     }
 
     // Clean service name if previous frontends appended promo strings
@@ -40,9 +45,9 @@ export default async (req: Request) => {
 
     // Extract coupon code from payload or promo text
     let effectiveCoupon = (couponCode || '').trim();
-    if (!effectiveCoupon && /(FRESH40|FRESH50|FRESHOCT)/i.test(serviceNeeded)) {
-      const match = serviceNeeded.match(/(FRESH40|FRESH50|FRESHOCT)/i);
-      effectiveCoupon = match ? match[1].toUpperCase() : 'FRESH40';
+    if (!effectiveCoupon && /(CHRISTMAS40|FRESH40|FRESH50|FRESHOCT)/i.test(serviceNeeded)) {
+      const match = serviceNeeded.match(/(CHRISTMAS40|FRESH40|FRESH50|FRESHOCT)/i);
+      effectiveCoupon = match ? match[1].toUpperCase() : 'CHRISTMAS40';
     }
 
     // Strict server-side pricing & coupon validity check using server clock
@@ -62,8 +67,8 @@ export default async (req: Request) => {
     const delivery = await sendEmailNotification({
       fullName: customerName,
       phone: phone.trim(),
-      email: email.trim(),
-      cityState: cityState.trim(),
+      email: emailTrimmed,
+      cityState: location,
       serviceNeeded: cleanService,
       preferredDate: preferredDate?.trim(),
       message: message?.trim(),

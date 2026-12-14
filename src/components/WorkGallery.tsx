@@ -9,6 +9,7 @@ import {
   Camera
 } from 'lucide-react';
 import { trackCtaClick, trackEvent } from '../utils/analytics';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 
 interface ServicePhoto {
   id: string;
@@ -270,37 +271,35 @@ export const WorkGallery: React.FC<WorkGalleryProps> = ({ onOpenQuote }) => {
 
   // 3. Modal Focus & Scroll Lock
   useEffect(() => {
-    if (enlargedPhoto) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+    if (!enlargedPhoto) return;
+    lockBodyScroll();
 
-      const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setEnlargedPhoto(null);
-        } else if (e.key === 'ArrowRight') {
-          const cur = SERVICE_PHOTOS.findIndex((p) => p.id === enlargedPhoto.id);
-          const next = (cur + 1) % SERVICE_PHOTOS.length;
-          setEnlargedPhoto(SERVICE_PHOTOS[next]);
-        } else if (e.key === 'ArrowLeft') {
-          const cur = SERVICE_PHOTOS.findIndex((p) => p.id === enlargedPhoto.id);
-          const prev = (cur - 1 + SERVICE_PHOTOS.length) % SERVICE_PHOTOS.length;
-          setEnlargedPhoto(SERVICE_PHOTOS[prev]);
-        }
-      };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEnlargedPhoto(null);
+      } else if (e.key === 'ArrowRight') {
+        const cur = SERVICE_PHOTOS.findIndex((p) => p.id === enlargedPhoto.id);
+        const next = (cur + 1) % SERVICE_PHOTOS.length;
+        setEnlargedPhoto(SERVICE_PHOTOS[next]);
+      } else if (e.key === 'ArrowLeft') {
+        const cur = SERVICE_PHOTOS.findIndex((p) => p.id === enlargedPhoto.id);
+        const prev = (cur - 1 + SERVICE_PHOTOS.length) % SERVICE_PHOTOS.length;
+        setEnlargedPhoto(SERVICE_PHOTOS[prev]);
+      }
+    };
 
-      window.addEventListener('keydown', handleKey);
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        window.removeEventListener('keydown', handleKey);
-      };
-    }
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      unlockBodyScroll();
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [enlargedPhoto]);
 
   return (
     <section 
       id="work-gallery"
       aria-label="Work Gallery"
-      className="pt-16 sm:pt-24 pb-28 sm:pb-24 bg-gradient-to-b from-[#f0f9ff] via-white to-[#f0f9ff]/70 dark:from-slate-950 dark:via-[#0c1a30] dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-300"
+      className="pt-16 sm:pt-24 pb-28 sm:pb-24 bg-gradient-to-b from-[#f0f9ff] via-white to-[#f0f9ff]/70 dark:from-slate-950 dark:via-[#0c1a30] dark:to-slate-950 relative w-full max-w-full overflow-x-clip transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full relative z-10">
         

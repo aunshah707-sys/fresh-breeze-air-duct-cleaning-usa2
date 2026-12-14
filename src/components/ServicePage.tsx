@@ -19,7 +19,8 @@ import { ThemeToggle } from './ThemeToggle';
 import { updateDocumentSEO, setPageStructuredData, CANONICAL_DOMAIN } from '../utils/seo';
 import { SERVICES_DATA, ServiceDetail, getServiceSrcSet } from './ServiceDetailModal';
 import { EquipmentSection } from './EquipmentSection';
-import { getServiceRegularPrice, PROMO_COUPON_CODE } from '../../lib/pricing';
+import { getServiceRegularPrice } from '../../lib/pricing';
+import { useSeasonalPromo } from '../utils/useSeasonalPromo';
 import { SMS_URL, SMS_PHONE_FORMATTED } from '../utils/constants';
 
 export interface ServiceSEOInfo {
@@ -124,6 +125,8 @@ interface ServicePageProps {
   onOpenQuote: (serviceName?: string) => void;
   onOpenCallback: () => void;
   onNavigateToService: (serviceSlug: string) => void;
+  onOpenPrivacyPolicy?: () => void;
+  onOpenTerms?: () => void;
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
 }
@@ -134,12 +137,15 @@ export const ServicePage: React.FC<ServicePageProps> = ({
   onOpenQuote,
   onOpenCallback,
   onNavigateToService,
+  onOpenPrivacyPolicy,
+  onOpenTerms,
   theme,
   onToggleTheme,
 }) => {
   const service = SERVICES_DATA.find((s) => s.id === serviceId) || SERVICES_DATA[0];
   const seo = SERVICE_SEO_MAP[service.id] || SERVICE_SEO_MAP['air-duct-cleaning'];
   const regularPrice = getServiceRegularPrice(service.title);
+  const seasonal = useSeasonalPromo();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -239,7 +245,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-linear-to-b from-sky-50/40 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-linear-to-b from-sky-50/40 via-white to-sky-50/40 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col">
       {/* Top Sticky Navigation */}
       <header className="sticky top-0 z-40 glass-surface border-b border-white/80 dark:border-white/10 backdrop-blur-xl w-full max-w-full shadow-2xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
@@ -319,7 +325,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/80 backdrop-blur-md border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-2xs">
                   <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>40% OFF with code {PROMO_COUPON_CODE}</span>
+                  <span>40% OFF with code {seasonal.activeCouponCode}</span>
                 </div>
               </div>
 
@@ -511,10 +517,32 @@ export const ServicePage: React.FC<ServicePageProps> = ({
             <button onClick={onBackToHome} className="hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
               Home
             </button>
-            <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); onBackToHome(); window.location.pathname = '/privacy-policy'; }} className="hover:text-slate-800 dark:hover:text-slate-200">
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenPrivacyPolicy) {
+                  onOpenPrivacyPolicy();
+                } else {
+                  window.location.pathname = '/privacy-policy';
+                }
+              }}
+              className="hover:text-slate-800 dark:hover:text-slate-200"
+            >
               Privacy Policy
             </a>
-            <a href="/terms" onClick={(e) => { e.preventDefault(); onBackToHome(); window.location.pathname = '/terms'; }} className="hover:text-slate-800 dark:hover:text-slate-200">
+            <a
+              href="/terms"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onOpenTerms) {
+                  onOpenTerms();
+                } else {
+                  window.location.pathname = '/terms';
+                }
+              }}
+              className="hover:text-slate-800 dark:hover:text-slate-200"
+            >
               Terms &amp; Conditions
             </a>
           </div>

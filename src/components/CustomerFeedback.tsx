@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { CUSTOMER_REVIEWS, CustomerReview } from '../data/reviewsData';
 import { trackCtaClick, trackEvent } from '../utils/analytics';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 
 interface CustomerFeedbackProps {
   onOpenQuote: () => void;
@@ -110,6 +111,14 @@ export const CustomerFeedback: React.FC<CustomerFeedbackProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [enlargedReview, isGalleryOpen, totalReviews]);
 
+  useEffect(() => {
+    if (!enlargedReview && !isGalleryOpen) return;
+    lockBodyScroll();
+    return () => {
+      unlockBodyScroll();
+    };
+  }, [enlargedReview, isGalleryOpen]);
+
   // Filtered reviews for gallery modal
   const filteredReviews = galleryFilter === 'All'
     ? CUSTOMER_REVIEWS
@@ -138,7 +147,7 @@ export const CustomerFeedback: React.FC<CustomerFeedbackProps> = ({
     <section 
       id="customer-feedback" 
       aria-label="What Our Customers Say"
-      className="py-16 sm:py-24 bg-gradient-to-b from-sky-50/50 via-white to-sky-50/30 dark:from-slate-950 dark:via-[#091322] dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-300"
+      className="py-16 sm:py-24 scroll-mt-28 bg-gradient-to-b from-sky-50/50 via-white to-sky-50/30 dark:from-slate-950 dark:via-[#091322] dark:to-slate-950 relative w-full max-w-full overflow-hidden transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full relative z-10">
         

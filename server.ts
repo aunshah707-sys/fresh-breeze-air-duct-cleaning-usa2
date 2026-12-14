@@ -128,9 +128,9 @@ async function startServer() {
 
       // Extract coupon code from payload or promo text
       let effectiveCoupon = (couponCode || '').trim();
-      if (!effectiveCoupon && /(FRESH40|FRESH50|FRESHOCT)/i.test(serviceNeeded)) {
-        const match = serviceNeeded.match(/(FRESH40|FRESH50|FRESHOCT)/i);
-        effectiveCoupon = match ? match[1].toUpperCase() : 'FRESH40';
+      if (!effectiveCoupon && /(CHRISTMAS40|FRESH40|FRESH50|FRESHOCT)/i.test(serviceNeeded)) {
+        const match = serviceNeeded.match(/(CHRISTMAS40|FRESH40|FRESH50|FRESHOCT)/i);
+        effectiveCoupon = match ? match[1].toUpperCase() : 'CHRISTMAS40';
       }
 
       // Strict server-side pricing & coupon calculation using server clock
